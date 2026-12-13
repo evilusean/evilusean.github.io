@@ -3,13 +3,88 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <meta name="theme-color" content="#f6f4ee">
+  <title>Cyrillic Drop | Russian Alphabet</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <main id="app">
-    <h1>Hello, World</h1>
+    <header class="topbar">
+      <a class="back-link" href="../index.html" aria-label="Back to Russian learning apps">← <span>Russian learning</span></a>
+      <p class="eyebrow">A small daily practice</p>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="kicker">33 letters · one at a time</p>
+        <h1 id="page-title">Cyrillic <span>Drop</span></h1>
+      </div>
+      <p class="intro-copy">Let a letter fall. Give it a moment, then meet its sound.</p>
+    </section>
+
+    <div class="mode-switch" role="tablist" aria-label="Practice mode">
+      <button class="mode-tab is-active" id="saver-tab" type="button" role="tab" aria-selected="true" aria-controls="practice-panel" data-mode="saver">Screen saver</button>
+      <button class="mode-tab" id="quiz-tab" type="button" role="tab" aria-selected="false" aria-controls="practice-panel" data-mode="quiz">Self quiz</button>
+    </div>
+
+    <section class="practice-layout" id="practice-panel" role="tabpanel" aria-labelledby="saver-tab">
+      <div class="study-column">
+        <section class="letter-stage" aria-label="Current Russian letter">
+          <div class="stage-meta">
+            <span class="stage-label" id="stage-label">Falling letter</span>
+            <span class="letter-count" id="letter-count">01 / 33</span>
+          </div>
+          <div class="letter-wrap" id="letter-wrap" aria-live="polite" aria-atomic="true">
+            <span class="letter-main" id="letter-main">А</span>
+            <span class="letter-lower" id="letter-lower">а</span>
+          </div>
+          <div class="answer" id="answer" hidden>
+            <p class="answer-label">Letter name <span id="letter-name">a</span></p>
+            <p class="sound-cue" id="sound-cue">ah, as in father</p>
+            <p class="sound-note" id="sound-note">A clear open vowel.</p>
+          </div>
+          <p class="recall-prompt" id="recall-prompt">Take a guess before the sound appears.</p>
+        </section>
+
+        <div class="controls" id="saver-controls">
+          <button class="button button-primary" id="play-button" type="button">Pause sequence</button>
+          <label class="delay-control" for="delay-select">Reveal after
+            <select id="delay-select" aria-label="Seconds before pronunciation appears">
+              <option value="3">3 sec</option>
+              <option value="5" selected>5 sec</option>
+              <option value="8">8 sec</option>
+            </select>
+          </label>
+          <button class="button button-secondary" id="mark-current" type="button">＋ Practise this</button>
+          <button class="icon-button" id="fullscreen-button" type="button" aria-label="Enter full screen" title="Enter full screen">⛶</button>
+        </div>
+
+        <div class="controls quiz-controls" id="quiz-controls" hidden>
+          <button class="button button-primary" id="reveal-button" type="button">Reveal pronunciation</button>
+          <button class="button button-secondary" id="needs-work-button" type="button" hidden>Needs work</button>
+          <button class="button button-success" id="know-button" type="button" hidden>Got it</button>
+          <button class="button button-quiet" id="skip-button" type="button">Skip</button>
+        </div>
+      </div>
+
+      <aside class="progress-column" aria-label="Your alphabet progress">
+        <div class="progress-heading">
+          <div>
+            <p class="kicker">Your progress</p>
+            <h2>Alphabet</h2>
+          </div>
+          <button class="filter-button" id="practice-filter" type="button" aria-pressed="false" disabled>Practise <span id="practice-count">0</span></button>
+        </div>
+        <div class="progress-stats" aria-live="polite">
+          <p><strong id="known-count">0</strong><span>known</span></p>
+          <p><strong id="remaining-count">33</strong><span>to explore</span></p>
+        </div>
+        <div class="alphabet-grid" id="alphabet-grid" aria-label="Choose a letter"></div>
+        <p class="progress-hint" id="progress-hint">Choose any letter to study it. Your practice list is saved on this device.</p>
+      </aside>
+    </section>
+    <footer class="page-footer"><span>Russian alphabet</span><span>English sound cues are approximate</span></footer>
   </main>
 </body>
 </html>

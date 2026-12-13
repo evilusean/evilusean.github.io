@@ -70,6 +70,25 @@ body {
     position: relative;
 }
 
+.russian {
+    width: min(450px, calc(100vw - 64px));
+    height: auto;
+    aspect-ratio: 5 / 3;
+    background: linear-gradient(to bottom, #ffffff 0 33.33%, #315c83 33.33% 66.67%, #c83c36 66.67% 100%);
+    color: #17241f;
+}
+
+.russian::before {
+    content: '';
+    position: absolute;
+    inset: 39% 0;
+    background: rgba(255, 255, 255, 0.82);
+}
+
+.russian:hover a {
+    color: #a52e2a;
+}
+
 .japanese:hover a {
     color: #cc0000; /* Dark red text on hover - sharp and readable */
 }
@@ -120,9 +139,10 @@ body {
     }
     
     .flag {
-        width: 420px; /* 50% bigger: 280px * 1.5 */
-        height: 252px; /* 50% bigger: 168px * 1.5 */
-        font-size: 48px; /* 50% bigger: 32px * 1.5 */
+        width: min(420px, calc(100vw - 64px));
+        height: auto;
+        aspect-ratio: 5 / 3;
+        font-size: clamp(32px, 8vw, 48px);
     }
     
     .japanese::before {
@@ -138,9 +158,10 @@ body {
     }
     
     .flag {
-        width: 375px; /* 50% bigger: 250px * 1.5 */
-        height: 225px; /* 50% bigger: 150px * 1.5 */
-        font-size: 42px; /* 50% bigger: 28px * 1.5 */
+        width: min(375px, calc(100vw - 64px));
+        height: auto;
+        aspect-ratio: 5 / 3;
+        font-size: clamp(28px, 8vw, 42px);
     }
     
     .japanese::before {
