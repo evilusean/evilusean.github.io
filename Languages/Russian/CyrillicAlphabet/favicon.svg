@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="flag-shape">
+      <rect x="5" y="10" width="54" height="44" rx="8" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#flag-shape)">
+    <path fill="#fff" d="M5 10h54v15H5z" />
+    <path fill="#315c83" d="M5 25h54v14H5z" />
+    <path fill="#c83c36" d="M5 39h54v15H5z" />
+  </g>
+  <rect x="5.5" y="10.5" width="53" height="43" rx="7.5" fill="none" stroke="#17241f" stroke-opacity=".2" />
+</svg>
