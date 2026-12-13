@@ -68,6 +68,9 @@ document.addEventListener('DOMContentLoaded', () => {
     skip: document.getElementById('skip-button'),
     practiceFilter: document.getElementById('practice-filter'),
     practiceCount: document.getElementById('practice-count'),
+    practiceList: document.getElementById('practice-list'),
+    practiceListEmpty: document.getElementById('practice-list-empty'),
+    copyPracticeList: document.getElementById('copy-practice-list'),
     knownCount: document.getElementById('known-count'),
     remainingCount: document.getElementById('remaining-count'),
     grid: document.getElementById('alphabet-grid'),
@@ -120,6 +123,23 @@ document.addEventListener('DOMContentLoaded', () => {
     elements.practiceFilter.disabled = practice.size === 0;
     elements.practiceFilter.setAttribute('aria-pressed', String(practiceOnly));
     elements.practiceFilter.classList.toggle('is-active', practiceOnly);
+    const practiceLetters = letters.filter((letter) => practice.has(letter.upper));
+    elements.copyPracticeList.disabled = practiceLetters.length === 0;
+    elements.practiceListEmpty.hidden = practiceLetters.length > 0;
+    elements.practiceList.replaceChildren(...practiceLetters.map((letter) => {
+      const index = letters.indexOf(letter);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'practice-entry';
+      button.setAttribute('aria-label', `Review ${letter.upper}, ${letter.cue}`);
+      button.innerHTML = `<span class="practice-entry-letters">${letter.upper} ${letter.lower}</span><span class="practice-entry-cue">${letter.cue}</span>`;
+      button.addEventListener('click', () => {
+        currentIndex = index;
+        if (mode !== 'quiz') setMode('quiz');
+        else showLetter();
+      });
+      return button;
+    }));
     elements.grid.replaceChildren(...letters.map((letter, index) => {
       const button = document.createElement('button');
       const state = practice.has(letter.upper) ? 'practice' : known.has(letter.upper) ? 'known' : 'new';
@@ -143,6 +163,30 @@ document.addEventListener('DOMContentLoaded', () => {
       practiceOnly = false;
       elements.practiceFilter.setAttribute('aria-pressed', 'false');
     }
+  }
+
+  async function copyPracticeList() {
+    const practiceLetters = letters.filter((letter) => saved.practice.includes(letter.upper));
+    if (practiceLetters.length === 0) return;
+    const text = practiceLetters.map((letter) => `${letter.upper} ${letter.lower} - ${letter.cue}`).join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.setAttribute('readonly', '');
+      textArea.style.position = 'fixed';
+      textArea.style.opacity = '0';
+      document.body.appendChild(textArea);
+      textArea.select();
+      const copied = document.execCommand('copy');
+      textArea.remove();
+      if (!copied) {
+        elements.progressHint.textContent = 'Could not copy the practice list in this browser.';
+        return;
+      }
+    }
+    elements.progressHint.textContent = `Copied ${practiceLetters.length} ${practiceLetters.length === 1 ? 'letter' : 'letters'} to your clipboard.`;
   }
 
   function revealAnswer() {
@@ -215,6 +259,21 @@ document.addEventListener('DOMContentLoaded', () => {
     showLetter();
   }
 
+  function moveLetter(direction) {
+    let candidates = letters.map((_, index) => index);
+    if (mode === 'quiz' && practiceOnly) {
+      const practiceSet = new Set(saved.practice);
+      candidates = candidates.filter((index) => practiceSet.has(letters[index].upper));
+    }
+    if (candidates.length === 0) return;
+    const currentPosition = candidates.indexOf(currentIndex);
+    const nextPosition = currentPosition === -1
+      ? direction > 0 ? 0 : candidates.length - 1
+      : (currentPosition + direction + candidates.length) % candidates.length;
+    currentIndex = candidates[nextPosition];
+    showLetter();
+  }
+
   function setMode(nextMode) {
     mode = nextMode;
     app.dataset.mode = mode;
@@ -275,6 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     renderProgress();
   });
+  elements.copyPracticeList.addEventListener('click', copyPracticeList);
   elements.fullscreen.addEventListener('click', async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
@@ -284,10 +344,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
   document.addEventListener('keydown', (event) => {
-    if (event.code !== 'Space' || mode !== 'saver' || event.repeat) return;
-    if (event.target instanceof HTMLElement && event.target.closest('input, select, textarea')) return;
-    event.preventDefault();
-    saveForPractice(letters[currentIndex]);
+    const target = event.target;
+    const isFormControl = target instanceof HTMLElement && target.closest('input, select, textarea');
+    if (event.code === 'Space' && !event.repeat) {
+      if (isFormControl) return;
+      event.preventDefault();
+      saveForPractice(letters[currentIndex]);
+      return;
+    }
+    if (isFormControl) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      moveLetter(event.key === 'ArrowLeft' ? -1 : 1);
+    }
   });
   document.addEventListener('fullscreenchange', () => {
     const active = Boolean(document.fullscreenElement);

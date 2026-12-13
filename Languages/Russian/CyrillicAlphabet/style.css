@@ -105,7 +105,7 @@ h1 span { color: var(--red); }
 .delay-control select { min-height: 38px; border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; background: var(--white); color: var(--ink); }
 .audio-toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; cursor: pointer; }
 .audio-toggle input { accent-color: var(--green); }
-.keyboard-hint { color: var(--muted); font-size: 11px; }
+.keyboard-hint { margin: 12px 0 0; color: var(--muted); font-size: 11px; }
 .keyboard-hint kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 2px 5px; background: var(--white); color: var(--ink); font: 10px 'DM Mono', monospace; }
 
 .progress-column { min-width: 0; padding: 8px 0; }
@@ -120,6 +120,18 @@ h2 { margin: 0; font-size: 26px; }
 .progress-stats p { display: flex; align-items: baseline; gap: 7px; margin: 0; }
 .progress-stats strong { font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 600; }
 .progress-stats span { color: var(--muted); font-size: 9px; }
+.practice-list-panel { margin: 0 0 20px; border: 1px solid var(--line); padding: 12px; background: rgba(255, 254, 250, .72); }
+.practice-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.practice-list-heading h3 { margin: 0; font: 600 16px 'Playfair Display', Georgia, serif; }
+.copy-list-button { min-height: 30px; border: 1px solid var(--line); border-radius: 3px; padding: 0 9px; background: var(--white); color: var(--blue); font-size: 11px; font-weight: 600; cursor: pointer; }
+.copy-list-button:hover:not(:disabled) { border-color: var(--blue); background: #eef3f6; }
+.copy-list-button:disabled { cursor: not-allowed; opacity: .48; }
+.practice-list-empty { margin: 0; color: var(--muted); font-size: 11px; }
+.practice-list { display: grid; max-height: 180px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; overflow-y: auto; }
+.practice-entry { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 2px; border: 1px solid var(--line); border-radius: 3px; padding: 6px 8px; background: var(--white); text-align: left; cursor: pointer; }
+.practice-entry:hover { border-color: var(--red); background: #fff8f5; }
+.practice-entry-letters { color: var(--red); font: 600 18px 'Playfair Display', Georgia, serif; }
+.practice-entry-cue { overflow: hidden; max-width: 100%; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .alphabet-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
 .alphabet-letter { position: relative; display: grid; aspect-ratio: 1; place-items: center; border: 1px solid var(--line); border-radius: 3px; background: var(--white); font-family: 'Playfair Display', Georgia, serif; font-size: 20px; cursor: pointer; transition: border-color 140ms ease, background 140ms ease, color 140ms ease; }
 .alphabet-letter:hover { border-color: var(--blue); }
