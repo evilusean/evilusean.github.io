@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function applySelectionGroup(groupName) {
     const group = selectionGroups[groupName];
     if (!group) return;
-    saved.selected = groupName === 'all' ? [] : [...group];
+    saved.selected = [...group];
     practiceOnly = false;
     currentIndex = groupName === 'all' ? 0 : letters.findIndex((letter) => letter.upper === group[0]);
     persistProgress();
