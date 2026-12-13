@@ -82,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     practiceList: document.getElementById('practice-list'),
     practiceListEmpty: document.getElementById('practice-list-empty'),
     copyPracticeList: document.getElementById('copy-practice-list'),
+    clearPracticeList: document.getElementById('clear-practice-list'),
     knownCount: document.getElementById('known-count'),
     remainingCount: document.getElementById('remaining-count'),
     grid: document.getElementById('alphabet-grid'),
@@ -132,6 +133,28 @@ document.addEventListener('DOMContentLoaded', () => {
     elements.progressHint.textContent = `${letter.upper} is saved in your practice list.`;
   }
 
+  function removeFromPractice(upper) {
+    saved.practice = saved.practice.filter((item) => item !== upper);
+    if (mode === 'quiz' && practiceOnly) {
+      if (saved.practice.length === 0) {
+        practiceOnly = false;
+      } else if (!saved.practice.includes(letters[currentIndex].upper)) {
+        currentIndex = letters.findIndex((letter) => saved.practice.includes(letter.upper));
+      }
+    }
+    persistProgress();
+    if (mode === 'quiz') showLetter();
+  }
+
+  function clearPracticeList() {
+    if (saved.practice.length === 0) return;
+    saved.practice = [];
+    practiceOnly = false;
+    persistProgress();
+    if (mode === 'quiz') showLetter();
+    elements.progressHint.textContent = 'Practice list cleared.';
+  }
+
   function applySelectionGroup(groupName) {
     const group = selectionGroups[groupName];
     if (!group) return;
@@ -162,21 +185,32 @@ document.addEventListener('DOMContentLoaded', () => {
     elements.practiceFilter.classList.toggle('is-active', practiceOnly);
     const practiceLetters = letters.filter((letter) => practice.has(letter.upper));
     elements.copyPracticeList.disabled = practiceLetters.length === 0;
+    elements.clearPracticeList.disabled = practiceLetters.length === 0;
     elements.practiceListEmpty.hidden = practiceLetters.length > 0;
     elements.practiceList.replaceChildren(...practiceLetters.map((letter) => {
       const index = letters.indexOf(letter);
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'practice-entry';
-      button.disabled = selected.size > 0 && !selected.has(letter.upper);
-      button.setAttribute('aria-label', `Review ${letter.upper}, ${letter.cue}`);
-      button.innerHTML = `<span class="practice-entry-letters">${letter.upper} ${letter.lower}</span><span class="practice-entry-cue">${letter.cue}</span>`;
-      button.addEventListener('click', () => {
+      const entry = document.createElement('div');
+      entry.className = 'practice-entry';
+      const reviewButton = document.createElement('button');
+      reviewButton.type = 'button';
+      reviewButton.className = 'practice-entry-review';
+      reviewButton.disabled = selected.size > 0 && !selected.has(letter.upper);
+      reviewButton.setAttribute('aria-label', `Review ${letter.upper}, ${letter.cue}`);
+      reviewButton.innerHTML = `<span class="practice-entry-letters">${letter.upper} ${letter.lower}</span><span class="practice-entry-cue">${letter.cue}</span>`;
+      reviewButton.addEventListener('click', () => {
         currentIndex = index;
         if (mode !== 'quiz') setMode('quiz');
         else showLetter();
       });
-      return button;
+      const removeButton = document.createElement('button');
+      removeButton.type = 'button';
+      removeButton.className = 'practice-entry-remove';
+      removeButton.textContent = '×';
+      removeButton.setAttribute('aria-label', `Remove ${letter.upper} from practice list`);
+      removeButton.title = `Remove ${letter.upper}`;
+      removeButton.addEventListener('click', () => removeFromPractice(letter.upper));
+      entry.append(reviewButton, removeButton);
+      return entry;
     }));
     elements.grid.replaceChildren(...letters.map((letter, index) => {
       const button = document.createElement('button');
@@ -403,6 +437,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderProgress();
   });
   elements.copyPracticeList.addEventListener('click', copyPracticeList);
+  elements.clearPracticeList.addEventListener('click', clearPracticeList);
   elements.fullscreen.addEventListener('click', async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();

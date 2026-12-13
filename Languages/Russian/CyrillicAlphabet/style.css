@@ -123,15 +123,21 @@ h2 { margin: 0; font-size: 26px; }
 .practice-list-panel { margin: 0 0 20px; border: 1px solid var(--line); padding: 12px; background: rgba(255, 254, 250, .72); }
 .practice-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .practice-list-heading h3 { margin: 0; font: 600 16px 'Playfair Display', Georgia, serif; }
+.practice-list-actions { display: flex; flex-wrap: wrap; gap: 5px; }
 .copy-list-button { min-height: 30px; border: 1px solid var(--line); border-radius: 3px; padding: 0 9px; background: var(--white); color: var(--blue); font-size: 11px; font-weight: 600; cursor: pointer; }
 .copy-list-button:hover:not(:disabled) { border-color: var(--blue); background: #eef3f6; }
 .copy-list-button:disabled { cursor: not-allowed; opacity: .48; }
+.clear-list-button { color: var(--red); }
+.clear-list-button:hover:not(:disabled) { border-color: var(--red); background: #f8e9e4; }
 .practice-list-empty { margin: 0; color: var(--muted); font-size: 11px; }
 .practice-list { display: grid; max-height: 180px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; overflow-y: auto; }
-.practice-entry { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 2px; border: 1px solid var(--line); border-radius: 3px; padding: 6px 8px; background: var(--white); text-align: left; cursor: pointer; }
-.practice-entry:hover { border-color: var(--red); background: #fff8f5; }
-.practice-entry:disabled { cursor: not-allowed; opacity: .42; }
-.practice-entry-letters { color: var(--red); font: 600 18px 'Playfair Display', Georgia, serif; }
+.practice-entry { display: flex; min-width: 0; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 3px; padding: 4px; background: var(--white); }
+.practice-entry:hover { border-color: var(--blue); background: #eef3f6; }
+.practice-entry-review { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: 2px; border: 0; padding: 2px 4px; background: transparent; text-align: left; cursor: pointer; }
+.practice-entry-review:disabled { cursor: not-allowed; opacity: .42; }
+.practice-entry-remove { display: grid; width: 25px; height: 25px; flex: 0 0 25px; place-items: center; border: 1px solid transparent; border-radius: 3px; padding: 0; background: transparent; color: var(--muted); font-size: 17px; line-height: 1; cursor: pointer; }
+.practice-entry-remove:hover { border-color: var(--red); background: #f8e9e4; color: var(--red); }
+.practice-entry-letters { color: var(--blue); font: 600 18px 'Playfair Display', Georgia, serif; }
 .practice-entry-cue { overflow: hidden; max-width: 100%; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .selection-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .selection-preset { min-height: 32px; border: 1px solid var(--line); border-radius: 3px; padding: 0 8px; background: var(--white); color: var(--muted); font-size: 10px; font-weight: 600; cursor: pointer; }
@@ -140,7 +146,7 @@ h2 { margin: 0; font-size: 26px; }
 .alphabet-letter { position: relative; display: grid; aspect-ratio: 1; place-items: center; border: 1px solid var(--line); border-radius: 3px; background: var(--white); font-family: 'Playfair Display', Georgia, serif; font-size: 20px; cursor: pointer; transition: border-color 140ms ease, background 140ms ease, color 140ms ease; }
 .alphabet-letter:hover { border-color: var(--blue); }
 .alphabet-letter.is-current { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.alphabet-letter[data-state='practice'] { background: #f8e9e4; color: var(--red); }
+.alphabet-letter[data-state='practice'] { border-color: var(--blue); background: #eef3f6; color: var(--blue); }
 .alphabet-letter[data-state='known']::after { position: absolute; right: 3px; bottom: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--green); content: ''; }
 .alphabet-letter.is-selected { border-color: var(--red); background: #f8e9e4; color: var(--red); }
 .alphabet-letter.is-selected.is-current { box-shadow: inset 0 0 0 1px var(--ink); }
