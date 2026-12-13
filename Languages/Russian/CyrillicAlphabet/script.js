@@ -404,7 +404,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   elements.reveal.addEventListener('click', revealAnswer);
   elements.audioButton.addEventListener('click', playLetterAudio);
-  elements.skip.addEventListener('click', nextLetter);
+  elements.skip.addEventListener('click', () => {
+    revealAnswer();
+    if (!elements.autoAudio.checked) playLetterAudio();
+  });
   elements.needsWork.addEventListener('click', () => {
     saveForPractice(letters[currentIndex]);
     nextLetter();
