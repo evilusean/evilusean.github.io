@@ -59,6 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
     playButton: document.getElementById('play-button'),
     delaySelect: document.getElementById('delay-select'),
     markCurrent: document.getElementById('mark-current'),
+    sequenceSelect: document.getElementById('sequence-select'),
     autoAudio: document.getElementById('auto-audio'),
     audioButton: document.getElementById('audio-button'),
     fullscreen: document.getElementById('fullscreen-button'),
@@ -74,6 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
     knownCount: document.getElementById('known-count'),
     remainingCount: document.getElementById('remaining-count'),
     grid: document.getElementById('alphabet-grid'),
+    selectionStatus: document.getElementById('selection-status'),
     progressHint: document.getElementById('progress-hint')
   };
 
@@ -81,14 +83,19 @@ document.addEventListener('DOMContentLoaded', () => {
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey));
     if (stored && Array.isArray(stored.practice) && Array.isArray(stored.known)) {
-      saved = stored;
+      saved = { ...stored, selected: Array.isArray(stored.selected) ? stored.selected : [] };
     }
   } catch {
     saved = { practice: [], known: [] };
   }
 
+  if (!Array.isArray(saved.selected)) saved.selected = [];
+  saved.selected = [...new Set(saved.selected.filter((upper) => letters.some((letter) => letter.upper === upper)))];
+
   let mode = 'saver';
-  let currentIndex = 0;
+  let currentIndex = saved.selected.length > 0
+    ? letters.findIndex((letter) => saved.selected.includes(letter.upper))
+    : 0;
   let isRunning = true;
   let isRevealed = false;
   let practiceOnly = false;
@@ -117,10 +124,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderProgress() {
     const practice = new Set(saved.practice);
     const known = new Set(saved.known);
+    const selected = new Set(saved.selected);
     elements.practiceCount.textContent = practice.size;
     elements.knownCount.textContent = known.size;
     elements.remainingCount.textContent = letters.length - known.size;
-    elements.practiceFilter.disabled = practice.size === 0;
+    elements.practiceFilter.disabled = practice.size === 0 || selected.size > 0;
     elements.practiceFilter.setAttribute('aria-pressed', String(practiceOnly));
     elements.practiceFilter.classList.toggle('is-active', practiceOnly);
     const practiceLetters = letters.filter((letter) => practice.has(letter.upper));
@@ -131,6 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'practice-entry';
+      button.disabled = selected.size > 0 && !selected.has(letter.upper);
       button.setAttribute('aria-label', `Review ${letter.upper}, ${letter.cue}`);
       button.innerHTML = `<span class="practice-entry-letters">${letter.upper} ${letter.lower}</span><span class="practice-entry-cue">${letter.cue}</span>`;
       button.addEventListener('click', () => {
@@ -144,17 +153,27 @@ document.addEventListener('DOMContentLoaded', () => {
       const button = document.createElement('button');
       const state = practice.has(letter.upper) ? 'practice' : known.has(letter.upper) ? 'known' : 'new';
       button.type = 'button';
-      button.className = `alphabet-letter${index === currentIndex ? ' is-current' : ''}`;
+      button.className = `alphabet-letter${selected.has(letter.upper) ? ' is-selected' : ''}${index === currentIndex ? ' is-current' : ''}`;
       button.dataset.state = state;
       button.textContent = letter.upper;
-      button.setAttribute('aria-label', `${letter.upper}, ${state === 'practice' ? 'needs practice' : state === 'known' ? 'known' : 'not rated'}`);
-      button.setAttribute('aria-pressed', String(index === currentIndex));
+      button.setAttribute('aria-label', `${letter.upper}, ${selected.has(letter.upper) ? 'selected to learn' : 'not selected'}; ${state === 'practice' ? 'needs practice' : state === 'known' ? 'known' : 'not rated'}`);
+      button.setAttribute('aria-pressed', String(selected.has(letter.upper)));
       button.addEventListener('click', () => {
+        if (selected.has(letter.upper)) {
+          saved.selected = saved.selected.filter((item) => item !== letter.upper);
+        } else {
+          saved.selected = [...saved.selected, letter.upper];
+        }
+        practiceOnly = false;
         currentIndex = index;
+        persistProgress();
         showLetter();
       });
       return button;
     }));
+    elements.selectionStatus.textContent = selected.size > 0
+      ? `${selected.size} ${selected.size === 1 ? 'letter' : 'letters'} selected · selection overrides practice review`
+      : 'No selection · all letters included';
     const currentLetter = letters[currentIndex];
     const isInPractice = practice.has(currentLetter.upper);
     elements.markCurrent.textContent = isInPractice ? '✓ In practice list' : '＋ Practise this';
@@ -219,13 +238,28 @@ document.addEventListener('DOMContentLoaded', () => {
     window.clearTimeout(nextTimer);
   }
 
+  function getCandidates() {
+    const selected = new Set(saved.selected);
+    let candidates = letters.map((_, index) => index);
+    if (selected.size > 0) {
+      return candidates.filter((index) => selected.has(letters[index].upper));
+    }
+    if (mode === 'quiz' && practiceOnly) {
+      const practiceSet = new Set(saved.practice);
+      candidates = candidates.filter((index) => practiceSet.has(letters[index].upper));
+    }
+    return candidates;
+  }
+
   function showLetter() {
     clearTimers();
     isRevealed = false;
     const letter = letters[currentIndex];
     elements.mainLetter.textContent = letter.upper;
     elements.lowerLetter.textContent = letter.lower;
-    elements.count.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${letters.length}`;
+    const candidates = getCandidates();
+    const position = candidates.indexOf(currentIndex);
+    elements.count.textContent = `${String(position === -1 ? currentIndex + 1 : position + 1).padStart(2, '0')} / ${candidates.length}`;
     elements.answer.hidden = true;
     elements.recallPrompt.hidden = false;
     elements.reveal.hidden = false;
@@ -247,10 +281,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function nextLetter() {
-    let candidates = letters.map((_, index) => index);
-    if (mode === 'quiz' && practiceOnly) {
-      const practiceSet = new Set(saved.practice);
-      candidates = candidates.filter((index) => practiceSet.has(letters[index].upper));
+    let candidates = getCandidates();
+    if (candidates.length === 0) return;
+    if (mode === 'saver' && elements.sequenceSelect.value === 'sequential') {
+      const currentPosition = candidates.indexOf(currentIndex);
+      currentIndex = candidates[currentPosition < 0 ? 0 : (currentPosition + 1) % candidates.length];
+      showLetter();
+      return;
     }
     if (candidates.length > 1) {
       candidates = candidates.filter((index) => index !== currentIndex);
@@ -260,11 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function moveLetter(direction) {
-    let candidates = letters.map((_, index) => index);
-    if (mode === 'quiz' && practiceOnly) {
-      const practiceSet = new Set(saved.practice);
-      candidates = candidates.filter((index) => practiceSet.has(letters[index].upper));
-    }
+    const candidates = getCandidates();
     if (candidates.length === 0) return;
     const currentPosition = candidates.indexOf(currentIndex);
     const nextPosition = currentPosition === -1
@@ -298,6 +331,9 @@ document.addEventListener('DOMContentLoaded', () => {
     showLetter();
   });
   elements.delaySelect.addEventListener('change', () => {
+    if (mode === 'saver' && isRunning) showLetter();
+  });
+  elements.sequenceSelect.addEventListener('change', () => {
     if (mode === 'saver' && isRunning) showLetter();
   });
   elements.reveal.addEventListener('click', revealAnswer);

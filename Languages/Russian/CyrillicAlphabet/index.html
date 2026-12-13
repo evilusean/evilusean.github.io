@@ -58,6 +58,12 @@
               <option value="8">8 sec</option>
             </select>
           </label>
+          <label class="delay-control" for="sequence-select">Order
+            <select id="sequence-select" aria-label="Screen saver letter order">
+              <option value="random" selected>Random</option>
+              <option value="sequential">Sequential</option>
+            </select>
+          </label>
           <button class="button button-secondary" id="mark-current" type="button">＋ Practise this</button>
           <label class="audio-toggle"><input id="auto-audio" type="checkbox"> Play sound on reveal</label>
           <button class="icon-button" id="fullscreen-button" type="button" aria-label="Enter full screen" title="Enter full screen">⛶</button>
@@ -92,8 +98,9 @@
           <p class="practice-list-empty" id="practice-list-empty">Letters you save will appear here.</p>
           <div class="practice-list" id="practice-list" aria-label="Saved letters to practise"></div>
         </section>
-        <div class="alphabet-grid" id="alphabet-grid" aria-label="Choose a letter"></div>
-        <p class="progress-hint" id="progress-hint">Choose any letter to study it. Your practice list is saved on this device.</p>
+        <p class="selection-status" id="selection-status" aria-live="polite"></p>
+        <div class="alphabet-grid" id="alphabet-grid" aria-label="Select letters to learn"></div>
+        <p class="progress-hint" id="progress-hint">Select letters to include in your lessons. With none selected, all letters are included.</p>
       </aside>
     </section>
     <footer class="page-footer">
