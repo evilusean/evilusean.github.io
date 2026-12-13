@@ -36,6 +36,16 @@ document.addEventListener('DOMContentLoaded', () => {
     { upper: 'Ю', lower: 'ю', name: 'yu', cue: 'yoo', note: 'Like “you”.' },
     { upper: 'Я', lower: 'я', name: 'ya', cue: 'yah', note: 'Like “ya” in “yard”.' }
   ];
+  const trueFriends = ['А', 'К', 'М', 'О', 'Т'];
+  const falseFriends = ['В', 'Е', 'Н', 'Р', 'С', 'У', 'Х'];
+  const selectionGroups = {
+    trueFriends,
+    falseFriends,
+    newShapes: letters
+      .filter((letter) => !trueFriends.includes(letter.upper) && !falseFriends.includes(letter.upper))
+      .map((letter) => letter.upper),
+    all: letters.map((letter) => letter.upper)
+  };
   const storageKey = 'cyrillic-drop-progress-v1';
   const app = document.getElementById('app');
   const elements = {
@@ -75,6 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
     knownCount: document.getElementById('known-count'),
     remainingCount: document.getElementById('remaining-count'),
     grid: document.getElementById('alphabet-grid'),
+    selectionPresets: [...document.querySelectorAll('.selection-preset')],
     selectionStatus: document.getElementById('selection-status'),
     progressHint: document.getElementById('progress-hint')
   };
@@ -121,10 +132,28 @@ document.addEventListener('DOMContentLoaded', () => {
     elements.progressHint.textContent = `${letter.upper} is saved in your practice list.`;
   }
 
+  function applySelectionGroup(groupName) {
+    const group = selectionGroups[groupName];
+    if (!group) return;
+    saved.selected = groupName === 'all' ? [] : [...group];
+    practiceOnly = false;
+    currentIndex = groupName === 'all' ? 0 : letters.findIndex((letter) => letter.upper === group[0]);
+    persistProgress();
+    showLetter();
+  }
+
   function renderProgress() {
     const practice = new Set(saved.practice);
     const known = new Set(saved.known);
     const selected = new Set(saved.selected);
+    elements.selectionPresets.forEach((button) => {
+      const group = selectionGroups[button.dataset.selectionGroup];
+      const isAll = button.dataset.selectionGroup === 'all';
+      const isActive = isAll
+        ? selected.size === 0 || selected.size === group.length
+        : selected.size === group.length && group.every((upper) => selected.has(upper));
+      button.setAttribute('aria-pressed', String(isActive));
+    });
     elements.practiceCount.textContent = practice.size;
     elements.knownCount.textContent = known.size;
     elements.remainingCount.textContent = letters.length - known.size;
@@ -325,6 +354,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   elements.tabs.forEach((tab) => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
+  elements.selectionPresets.forEach((button) => {
+    button.addEventListener('click', () => applySelectionGroup(button.dataset.selectionGroup));
+  });
   elements.playButton.addEventListener('click', () => {
     isRunning = !isRunning;
     elements.playButton.textContent = isRunning ? 'Pause sequence' : 'Start sequence';
