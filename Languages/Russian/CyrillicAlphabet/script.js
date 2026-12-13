@@ -59,6 +59,8 @@ document.addEventListener('DOMContentLoaded', () => {
     playButton: document.getElementById('play-button'),
     delaySelect: document.getElementById('delay-select'),
     markCurrent: document.getElementById('mark-current'),
+    autoAudio: document.getElementById('auto-audio'),
+    audioButton: document.getElementById('audio-button'),
     fullscreen: document.getElementById('fullscreen-button'),
     reveal: document.getElementById('reveal-button'),
     needsWork: document.getElementById('needs-work-button'),
@@ -89,6 +91,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let practiceOnly = false;
   let revealTimer;
   let nextTimer;
+  const letterAudio = new Audio();
+  letterAudio.preload = 'none';
+  app.dataset.mode = mode;
 
   function persistProgress() {
     try {
@@ -97,6 +102,13 @@ document.addEventListener('DOMContentLoaded', () => {
       elements.progressHint.textContent = 'Progress could not be saved in this browser session.';
     }
     renderProgress();
+  }
+
+  function saveForPractice(letter) {
+    saved.practice = [...new Set([...saved.practice, letter.upper])];
+    saved.known = saved.known.filter((item) => item !== letter.upper);
+    persistProgress();
+    elements.progressHint.textContent = `${letter.upper} is saved in your practice list.`;
   }
 
   function renderProgress() {
@@ -142,9 +154,20 @@ document.addEventListener('DOMContentLoaded', () => {
     elements.answer.hidden = false;
     elements.recallPrompt.hidden = true;
     elements.reveal.hidden = true;
-    elements.needsWork.hidden = false;
     elements.know.hidden = false;
     elements.letterWrap.classList.add('is-revealed');
+    if (elements.autoAudio.checked) playLetterAudio();
+  }
+
+  function playLetterAudio() {
+    const letter = letters[currentIndex];
+    const fileName = `Ru-${String(currentIndex + 1).padStart(2, '0')}-буква-${letter.upper}.ogg`;
+    letterAudio.pause();
+    letterAudio.src = `https://commons.wikimedia.org/wiki/Special:Redirect/file/${encodeURIComponent(fileName)}`;
+    letterAudio.currentTime = 0;
+    letterAudio.play().catch(() => {
+      elements.progressHint.textContent = 'Audio could not load. Check your internet connection and try again.';
+    });
   }
 
   function clearTimers() {
@@ -162,7 +185,6 @@ document.addEventListener('DOMContentLoaded', () => {
     elements.answer.hidden = true;
     elements.recallPrompt.hidden = false;
     elements.reveal.hidden = false;
-    elements.needsWork.hidden = true;
     elements.know.hidden = true;
     elements.letterWrap.classList.remove('is-revealed', 'drop-in');
     void elements.letterWrap.offsetWidth;
@@ -195,6 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function setMode(nextMode) {
     mode = nextMode;
+    app.dataset.mode = mode;
     clearTimers();
     isRunning = mode === 'saver';
     elements.saverTab.classList.toggle('is-active', mode === 'saver');
@@ -219,12 +242,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mode === 'saver' && isRunning) showLetter();
   });
   elements.reveal.addEventListener('click', revealAnswer);
+  elements.audioButton.addEventListener('click', playLetterAudio);
   elements.skip.addEventListener('click', nextLetter);
   elements.needsWork.addEventListener('click', () => {
-    const letter = letters[currentIndex].upper;
-    saved.practice = [...new Set([...saved.practice, letter])];
-    saved.known = saved.known.filter((item) => item !== letter);
-    persistProgress();
+    saveForPractice(letters[currentIndex]);
     nextLetter();
   });
   elements.know.addEventListener('click', () => {
@@ -261,6 +282,12 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch {
       elements.progressHint.textContent = 'Full screen is not available in this browser.';
     }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.code !== 'Space' || mode !== 'saver' || event.repeat) return;
+    if (event.target instanceof HTMLElement && event.target.closest('input, select, textarea')) return;
+    event.preventDefault();
+    saveForPractice(letters[currentIndex]);
   });
   document.addEventListener('fullscreenchange', () => {
     const active = Boolean(document.fullscreenElement);

@@ -43,6 +43,7 @@
             <p class="answer-label">Letter name <span id="letter-name">a</span></p>
             <p class="sound-cue" id="sound-cue">ah, as in father</p>
             <p class="sound-note" id="sound-note">A clear open vowel.</p>
+            <button class="audio-button" id="audio-button" type="button">Play recorded pronunciation</button>
           </div>
           <p class="recall-prompt" id="recall-prompt">Take a guess before the sound appears.</p>
         </section>
@@ -57,12 +58,14 @@
             </select>
           </label>
           <button class="button button-secondary" id="mark-current" type="button">＋ Practise this</button>
+          <label class="audio-toggle"><input id="auto-audio" type="checkbox"> Play sound on reveal</label>
+          <span class="keyboard-hint"><kbd>Space</kbd> saves this letter</span>
           <button class="icon-button" id="fullscreen-button" type="button" aria-label="Enter full screen" title="Enter full screen">⛶</button>
         </div>
 
         <div class="controls quiz-controls" id="quiz-controls" hidden>
           <button class="button button-primary" id="reveal-button" type="button">Reveal pronunciation</button>
-          <button class="button button-secondary" id="needs-work-button" type="button" hidden>Needs work</button>
+          <button class="button button-secondary" id="needs-work-button" type="button">Save for practice</button>
           <button class="button button-success" id="know-button" type="button" hidden>Got it</button>
           <button class="button button-quiet" id="skip-button" type="button">Skip</button>
         </div>
@@ -84,7 +87,11 @@
         <p class="progress-hint" id="progress-hint">Choose any letter to study it. Your practice list is saved on this device.</p>
       </aside>
     </section>
-    <footer class="page-footer"><span>Russian alphabet</span><span>English sound cues are approximate</span></footer>
+    <footer class="page-footer">
+      <span>Russian alphabet</span>
+      <span>English sound cues are approximate</span>
+      <span>Audio: <a href="https://commons.wikimedia.org/wiki/Category:Pronunciation_of_Russian_alphabet" target="_blank" rel="noreferrer">Cherus on Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a></span>
+    </footer>
   </main>
 </body>
 </html>

@@ -19,7 +19,6 @@
 * { box-sizing: border-box; }
 
 body {
-  min-width: 320px;
   min-height: 100vh;
   margin: 0;
   background:
@@ -88,6 +87,8 @@ h1 span { color: var(--red); }
 .answer-label span { margin-left: 4px; color: var(--ink); font-weight: 500; text-transform: none; }
 .sound-cue { margin: 0; color: var(--green); font-family: 'Playfair Display', Georgia, serif; font-size: clamp(24px, 4vw, 32px); }
 .sound-note { max-width: 360px; margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+.audio-button { min-height: 34px; margin-top: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 0 11px; background: var(--white); color: var(--blue); font-size: 12px; font-weight: 600; cursor: pointer; }
+.audio-button:hover { border-color: var(--blue); background: #eef3f6; }
 .recall-prompt { position: absolute; right: 18px; bottom: 25px; left: 18px; margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
 .controls { justify-content: start; flex-wrap: wrap; gap: 10px; padding-top: 15px; }
 .button, .icon-button, .filter-button { min-height: 42px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); cursor: pointer; transition: background 150ms ease, border-color 150ms ease, transform 150ms ease; }
@@ -102,6 +103,10 @@ h1 span { color: var(--red); }
 .icon-button { width: 42px; padding: 0; font-size: 22px; }
 .delay-control { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
 .delay-control select { min-height: 38px; border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; background: var(--white); color: var(--ink); }
+.audio-toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; cursor: pointer; }
+.audio-toggle input { accent-color: var(--green); }
+.keyboard-hint { color: var(--muted); font-size: 11px; }
+.keyboard-hint kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 2px 5px; background: var(--white); color: var(--ink); font: 10px 'DM Mono', monospace; }
 
 .progress-column { min-width: 0; padding: 8px 0; }
 .progress-heading { align-items: end; gap: 12px; padding-bottom: 19px; border-bottom: 1px solid var(--line); }
@@ -123,9 +128,26 @@ h2 { margin: 0; font-size: 26px; }
 .alphabet-letter[data-state='known']::after { position: absolute; right: 3px; bottom: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--green); content: ''; }
 .progress-hint { margin: 16px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .page-footer { justify-content: space-between; gap: 16px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; }
+.page-footer a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 2px; }
+.page-footer a:hover { color: var(--red); }
 
-:fullscreen { overflow: auto; background: var(--paper); }
-:fullscreen #app { width: min(1120px, calc(100% - 48px)); }
+#app:fullscreen { width: min(1120px, calc(100% - 48px)); overflow: auto; background: var(--paper); }
+#app:fullscreen[data-mode='saver'] { width: 100%; min-height: 100vh; margin: 0; padding: 0; overflow: hidden; }
+#app:fullscreen[data-mode='saver'] .topbar,
+#app:fullscreen[data-mode='saver'] .intro,
+#app:fullscreen[data-mode='saver'] .mode-switch,
+#app:fullscreen[data-mode='saver'] .progress-column,
+#app:fullscreen[data-mode='saver'] .page-footer,
+#app:fullscreen[data-mode='saver'] .controls { display: none; }
+#app:fullscreen[data-mode='saver'] .practice-layout { display: block; min-height: 100vh; padding: 0; }
+#app:fullscreen[data-mode='saver'] .study-column { height: 100vh; }
+#app:fullscreen[data-mode='saver'] .letter-stage { height: 100vh; min-height: 100vh; border: 0; }
+#app:fullscreen[data-mode='saver'] .stage-meta,
+#app:fullscreen[data-mode='saver'] .recall-prompt { display: none; }
+#app:fullscreen[data-mode='saver'] .audio-button { display: none; }
+#app:fullscreen[data-mode='saver'] .letter-main { font-size: clamp(180px, 46vh, 520px); }
+#app:fullscreen[data-mode='saver'] .letter-lower { font-size: clamp(80px, 18vh, 220px); }
+#app:fullscreen[data-mode='saver'] .letter-wrap { padding-top: 0; }
 
 @keyframes drop-in {
   from { transform: translateY(-180px); opacity: .2; }
